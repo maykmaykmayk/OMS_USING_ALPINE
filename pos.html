@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order RetroEats</title>
+  <link rel="icon" type="image/png" href="assets/img/RetroEatsLogoWeb.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #343a40;
+      --secondary-color: #ffc107;
+      --background-color: #f8f9fa;
+      --text-color: #212529;
+    }
+    
+    body {
+      background-color: var(--background-color);
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    #pos {
+      background-color: var(--background-color);
+      padding: 2rem 0;
+    }
+    
+    .section-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      letter-spacing: 2px;
+      color: var(--primary-color);
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 0.5rem;
+    }
+    
+    .section-subheading {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+    }
+    
+    .menu-item {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      color: var(--text-color);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid #e9ecef;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .menu-item:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Retro card design - Blue gradient top section */
+    .menu-card-header {
+      background: linear-gradient(180deg, #5B9BD5 0%, #2E5F8A 100%);
+      padding: 1.5rem 1rem;
+      position: relative;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Checkered border pattern */
+    .menu-card-header::before,
+    .menu-card-header::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background-image: 
+        repeating-linear-gradient(90deg, #fff 0px, #fff 10px, #333 10px, #333 20px);
+      z-index: 1;
+    }
+    
+    .menu-card-header::before {
+      top: 0;
+    }
+    
+    .menu-card-header::after {
+      bottom: 0;
+    }
+    
+    .menu-card-title {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      z-index: 2;
+    }
+    
+    .menu-card-title-main {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 
+        -1px -1px 0 #ff6b35,
+        1px -1px 0 #ff6b35,
+        -1px 1px 0 #ff6b35,
+        1px 1px 0 #ff6b35,
+        0 0 3px #ff6b35;
+      margin-bottom: 0.25rem;
+    }
+    
+    .menu-card-title-sub {
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #ff6b35;
+      text-shadow: 
+        -1px -1px 0 white,
+        1px -1px 0 white,
+        -1px 1px 0 white,
+        1px 1px 0 white,
+        0 0 3px white;
+    }
+    
+    .menu-card-image {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: white;
+      padding: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      margin: 2rem 0 1rem 0;
+      z-index: 2;
+    }
+    
+    .menu-card-image img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    
+    .menu-card-price {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ff6b35;
+      text-shadow: 
+        -2px -2px 0 white,
+        2px -2px 0 white,
+        -2px 2px 0 white,
+        2px 2px 0 white,
+        0 0 4px white;
+      z-index: 2;
+    }
+    
+    /* White footer section */
+    .menu-card-footer {
+      background: white;
+      padding: 1.25rem 1rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    
+    .menu-caption-heading {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #343a40;
+      margin-bottom: 0.25rem;
+    }
+    
+    .menu-caption-subheading {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-bottom: 1rem;
+    }
+    
+    #cart-list .list-group-item {
+      background: white;
+      color: var(--text-color);
+      border: 1px solid #e9ecef;
+    }
+    
+    #change-display {
+      display: none;
+    }
+    
+    .btn-primary {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    
+    .btn-primary:hover {
+      background-color: #e0a800;
+      border-color: #e0a800;
+    }
+    
+    .navbar-brand img {
+      height: 40px;
+    }
+    
+    .navbar {
+      background-color: var(--primary-color);
+      padding: 0.5rem 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .summary-box {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border: 1px solid #e9ecef;
+    }
+    
+    @media (max-width: 768px) {
+      .section-heading {
+        font-size: 2.5rem;
+      }
+      
+      .section-subheading {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">
+      <img src="assets/img/RetroEatsLogo.png" alt="Logo" class="img-fluid">
+    </a>
+  </div>
+</nav>
+
+<section class="page-section" id="pos" x-data="posPage()" x-init="init()">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-9">
+        <div class="text-center mb-5">
+          <h2 class="section-heading text-uppercase">MENU</h2>
+          <h3 class="section-subheading">Where Nostalgia's Always on the Menu</h3>
+        </div>
+
+        <div class="row">
+          <!-- Loading / no items -->
+          <template x-if="menuItems.length === 0">
+            <div class="col-12 text-center">
+              <p>Loading menu items...</p>
+            </div>
+          </template>
+
+          <!-- Menu items -->
+          <template x-for="product in menuItems" :key="product.id">
+            <div class="col-lg-4 col-sm-6 mb-4">
+              <div class="menu-item">
+                <div class="menu-card-header">
+                  <div class="menu-card-title">
+                    <div class="menu-card-title-main" x-text="product.titleMain"></div>
+                    <div class="menu-card-title-sub" x-text="product.titleSub"></div>
+                  </div>
+                  <div class="menu-card-image">
+                    <img :src="product.imagePath" :alt="product.name">
+                  </div>
+                  <div class="menu-card-price">
+                    ₱<span x-text="Number(product.price).toFixed(0)"></span>
+                  </div>
+                </div>
+                <div class="menu-card-footer">
+                  <div>
+                    <div class="menu-caption-heading" x-text="product.name"></div>
+                    <div class="menu-caption-subheading" x-text="product.category"></div>
+                  </div>
+                  <button class="btn btn-primary btn-sm w-100" @click="addToCart(product)">Add to Cart</button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="summary-box mb-4 sticky-top" style="top: 20px;">
+          <h2 class="text-center">Cart</h2>
+
+          <ul class="list-group mb-3">
+            <template x-for="(item, index) in cart" :key="item.product_id">
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong x-text="item.name"></strong><br>
+                  <div class="input-group input-group-sm mt-2">
+                    <button class="btn btn-outline-secondary" @click="decreaseQuantity(index)">-</button>
+                    <span class="input-group-text" x-text="item.quantity"></span>
+                    <button class="btn btn-outline-secondary" @click="increaseQuantity(index)">+</button>
+                  </div>
+                  <small class="text-muted">
+                    ₱<span x-text="item.unit_price.toFixed(2)"></span> each
+                  </small>
+                </div>
+                <div class="text-end">
+                  ₱<span x-text="item.subtotal.toFixed(2)"></span><br>
+                  <button class="btn btn-sm btn-danger mt-1" @click="removeFromCart(index)">Remove</button>
+                </div>
+              </li>
+            </template>
+          </ul>
+
+          <div class="d-flex justify-content-between border-top pt-2">
+            <strong>Total:</strong>
+            <span>₱<span x-text="total.toFixed(2)"></span></span>
+          </div>
+
+          <div class="mt-3">
+            <label for="payment" class="form-label">Payment:</label>
+            <div class="input-group">
+              <span class="input-group-text">₱</span>
+              <input
+                type="number"
+                id="payment"
+                class="form-control"
+                placeholder="0.00"
+                x-model="payment"
+              >
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 mt-3" @click="checkout()">Checkout</button>
+          <p class="text-muted mt-3 text-center small">
+            Note: This is a customer ordering page. For cashier functions, please login.
+          </p>
+
+          <div class="mt-3" x-show="change > 0">
+            <strong>Change:</strong> ₱<span x-text="Number(change).toFixed(2)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('posPage', () => ({
+      menuItems: [],
+      cart: [],
+      total: 0,
+      payment: 0,
+      change: 0,
+
+      async init() {
+        await this.loadMenuItems();
+      },
+
+      async loadMenuItems() {
+        try {
+          const res = await fetch('api/products.php');
+          const response = await res.json();
+          if (!response.success) return;
+
+          this.menuItems = response.data.map(product => {
+            const imagePath = product.image_path || 'assets/img/menu/1.jpg';
+            const name = product.name;
+            let titleMain, titleSub;
+
+            if (name === 'Backtrack Platter') {
+              titleMain = 'Backtrack Breakfast';
+              titleSub = 'Platter';
+            } else if (name === 'Eggs & Jam Slamwich') {
+              titleMain = 'Eggs & Jam';
+              titleSub = 'Slamwich';
+            } else if (name === 'Cassette Pancakes') {
+              titleMain = 'Cassette Stack';
+              titleSub = 'Pancakes';
+            } else {
+              const nameParts = name.split(' ');
+              if (nameParts.length >= 2) {
+                if (nameParts[0] === 'The' || nameParts[0] === 'Vinyl') {
+                  titleMain = nameParts.slice(0, 2).join(' ');
+                  titleSub = nameParts.slice(2).join(' ') || nameParts[0];
+                } else {
+                  titleMain = nameParts[0];
+                  titleSub = nameParts.slice(1).join(' ') || nameParts[0];
+                }
+              } else {
+                titleMain = name;
+                titleSub = name;
+              }
+            }
+
+            let category = 'Menu Item';
+            if (name.includes('Platter') || name.includes('Pancakes') || name.includes('Eggs') || name.includes('Slamwich')) {
+              category = 'Breakfast Throwbacks';
+            } else if (name.includes('Burger') || name.includes('Reuben') || name.includes('BLT')) {
+              category = 'Savory Spins';
+            } else if (name.includes('Mac') || name.includes('Tater') || name.includes('Chicken') || name.includes('Waffles')) {
+              category = 'Snack Attack';
+            } else if (name.includes('Milkshake') || name.includes('Sundae') || name.includes('Soda') || name.includes('Pop')) {
+              category = 'Sugar Rush';
+            }
+
+            return { ...product, imagePath, titleMain, titleSub, category };
+          });
+        } catch (e) {
+          console.error('Error loading menu:', e);
+        }
+      },
+
+      addToCart(product) {
+        const idx = this.cart.findIndex(i => i.product_id === product.id);
+        if (idx !== -1) {
+          this.cart[idx].quantity++;
+          this.cart[idx].subtotal = this.cart[idx].quantity * this.cart[idx].unit_price;
+        } else {
+          this.cart.push({
+            product_id: product.id,
+            name: product.name,
+            unit_price: parseFloat(product.price),
+            quantity: 1,
+            subtotal: parseFloat(product.price)
+          });
+        }
+        this.recomputeTotal();
+      },
+
+      removeFromCart(index) {
+        this.cart.splice(index, 1);
+        this.recomputeTotal();
+      },
+
+      increaseQuantity(index) {
+        this.cart[index].quantity++;
+        this.cart[index].subtotal = this.cart[index].quantity * this.cart[index].unit_price;
+        this.recomputeTotal();
+      },
+
+      decreaseQuantity(index) {
+        if (this.cart[index].quantity > 1) {
+          this.cart[index].quantity--;
+          this.cart[index].subtotal = this.cart[index].quantity * this.cart[index].unit_price;
+          this.recomputeTotal();
+        } else {
+          this.removeFromCart(index);
+        }
+      },
+
+      recomputeTotal() {
+        this.total = this.cart.reduce((sum, item) => sum + item.subtotal, 0);
+      },
+
+      async checkout() {
+        const payment = parseFloat(this.payment) || 0;
+
+        if (this.cart.length === 0) {
+          alert('Cart is empty. Please add items to cart.');
+          return;
+        }
+
+        if (payment < this.total) {
+          alert('Payment is not enough.');
+          return;
+        }
+
+        const change = payment - this.total;
+        this.change = change.toFixed(2);
+
+        const orderData = {
+          items: this.cart.map(item => ({
+            product_id: item.product_id,
+            product_name: item.name,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+            subtotal: item.subtotal
+          })),
+          total_amount: this.total,
+          payment_amount: payment,
+          change_amount: change
+        };
+
+        try {
+          const res = await fetch('api/orders.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+          });
+          const response = await res.json();
+
+          if (response.success) {
+            setTimeout(() => {
+              this.cart = [];
+              this.total = 0;
+              this.payment = 0;
+              this.change = 0;
+              alert(
+                'Order placed successfully!' +
+                (response.order_id ? ' Order ID: #' + response.order_id : '')
+              );
+            }, 1000);
+          } else {
+            console.error('Failed to save order:', response.message);
+          }
+        } catch (e) {
+          console.error('Error saving order:', e);
+        }
+      }
+    }));
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

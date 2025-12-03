@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Administrator - RetroEats POS</title>
+    <link rel="icon" type="image/png" href="assets/img/RetroEatsLogoWeb.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --primary-color: #343a40;
+            --secondary-color: #ffc107;
+            --background-color: #f8f9fa;
+        }
+        body {
+            background-color: var(--background-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand img {
+            height: 40px;
+        }
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #e0a800;
+            border-color: #e0a800;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+        }
+        table {
+            background: white;
+        }
+    </style>
+</head>
+<body x-data="superadminPage()" x-init="init()">
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="assets/img/RetroEatsLogo.png" alt="RetroEats Logo">
+            </a>
+            <div class="ms-auto">
+                <span class="navbar-text text-white me-3">
+                    <i class="fas fa-user-shield me-2"></i>
+                    <span id="currentUser" x-text="currentUser || 'Super Administrator'">Super Administrator</span>
+                </span>
+                <button class="btn btn-outline-light btn-sm" @click="logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="section-title">Super Administrator Dashboard</h1>
+
+        <!-- Admin Management Section -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="fas fa-users-cog me-2"></i>Admin Management</h4>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+                    <i class="fas fa-user-plus me-2"></i>Create New Admin Account
+                </button>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="adminsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Date Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="adminsLoading">
+                                <tr>
+                                    <td colspan="6" class="text-center">Loading...</td>
+                                </tr>
+                            </template>
+                            <template x-if="!adminsLoading && admins.length === 0">
+                                <tr>
+                                    <td colspan="6" class="text-center">No admin accounts found</td>
+                                </tr>
+                            </template>
+                            <template x-for="admin in admins" :key="admin.id">
+                                <tr>
+                                    <td x-text="admin.id"></td>
+                                    <td x-text="admin.username"></td>
+                                    <td x-text="admin.role"></td>
+                                    <td>
+                                        <span
+                                          class="badge"
+                                          :class="admin.is_active == 1 ? 'bg-success' : 'bg-danger'"
+                                          x-text="admin.is_active == 1 ? 'Active' : 'Suspended'"
+                                        ></span>
+                                    </td>
+                                    <td x-text="new Date(admin.date_added).toLocaleString()"></td>
+                                    <td>
+                                        <button
+                                          class="btn btn-sm"
+                                          :class="admin.is_active == 1 ? 'btn-warning' : 'btn-success'"
+                                          @click="toggleAdmin(admin)"
+                                          x-text="admin.is_active == 1 ? 'Suspend' : 'Activate'"
+                                        ></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Management Section -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="fas fa-utensils me-2"></i>Products Management</h4>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                    <i class="fas fa-plus me-2"></i>Add New Product
+                </button>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="productsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Added By</th>
+                                <th>Date Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="productsLoading">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading...</td>
+                                </tr>
+                            </template>
+                            <template x-if="!productsLoading && products.length === 0">
+                                <tr>
+                                    <td colspan="7" class="text-center">No products found</td>
+                                </tr>
+                            </template>
+                            <template x-for="product in products" :key="product.id">
+                                <tr>
+                                    <td x-text="product.id"></td>
+                                    <td>
+                                        <img
+                                          :src="product.image_path || 'assets/img/menu/1.jpg'"
+                                          :alt="product.name"
+                                          style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;"
+                                        >
+                                    </td>
+                                    <td x-text="product.name"></td>
+                                    <td x-text="'₱' + Number(product.price).toFixed(2)"></td>
+                                    <td x-text="product.added_by_name || 'N/A'"></td>
+                                    <td x-text="new Date(product.date_added).toLocaleString()"></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" @click="deleteProduct(product.id)">Delete</button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i>Reports</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="dateStart" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="dateStart" x-model="filters.dateStart">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="dateEnd" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="dateEnd" x-model="filters.dateEnd">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button class="btn btn-primary w-100" @click="loadReports">
+                                <i class="fas fa-filter me-2"></i>Filter Reports
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-success mb-3" @click="printPDF">
+                    <i class="fas fa-file-pdf me-2"></i>Print PDF Report
+                </button>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="reportsTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Cashier</th>
+                                <th>Total Amount</th>
+                                <th>Payment</th>
+                                <th>Change</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="reportsLoading">
+                                <tr>
+                                    <td colspan="6" class="text-center">Loading...</td>
+                                </tr>
+                            </template>
+                            <template x-if="!reportsLoading && reports.length === 0">
+                                <tr>
+                                    <td colspan="6" class="text-center">No transactions found</td>
+                                </tr>
+                            </template>
+                            <template x-for="order in reports" :key="order.id">
+                                <tr>
+                                    <td x-text="order.id"></td>
+                                    <td x-text="order.cashier_name || 'N/A'"></td>
+                                    <td x-text="'₱' + Number(order.total_amount).toFixed(2)"></td>
+                                    <td x-text="'₱' + Number(order.payment_amount).toFixed(2)"></td>
+                                    <td x-text="'₱' + Number(order.change_amount).toFixed(2)"></td>
+                                    <td x-text="new Date(order.date_added).toLocaleString()"></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-info">
+                                <td colspan="2"><strong>Total:</strong></td>
+                                <td colspan="4"><strong>₱<span x-text="Number(totalAmount).toFixed(2)"></span></strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Admin Modal -->
+    <div class="modal fade" id="addAdminModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Admin Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAdminForm">
+                        <div class="mb-3">
+                            <label for="adminUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="adminUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="adminPassword" required>
+                        </div>
+                        <div id="adminErrorMessage" class="alert alert-danger d-none"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" @click="createAdmin">Create Admin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProductForm">
+                        <div class="mb-3">
+                            <label for="productName" class="form-label">Product Name</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productPrice" class="form-label">Price (₱)</label>
+                            <input type="number" class="form-control" id="productPrice" step="0.01" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productImage" class="form-label">Product Image</label>
+                            <input type="file" class="form-control" id="productImage" accept="image/*" required>
+                            <small class="form-text text-muted">Upload an image for this product</small>
+                            <div id="imagePreview" class="mt-2"></div>
+                        </div>
+                        <div id="productErrorMessage" class="alert alert-danger d-none"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" @click="createProduct">Add Product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <script>
+      document.addEventListener('alpine:init', () => {
+        Alpine.data('superadminPage', () => ({
+          currentUser: '',
+          admins: [],
+          adminsLoading: false,
+          products: [],
+          productsLoading: false,
+          reports: [],
+          reportsLoading: false,
+          totalAmount: 0,
+          filters: {
+            dateStart: '',
+            dateEnd: ''
+          },
+
+          async init() {
+            await this.checkAuth();
+            await this.loadAdmins();
+            await this.loadProducts();
+            await this.loadReports();
+            this.setupImagePreview();
+          },
+
+          setupImagePreview() {
+            const input = document.getElementById('productImage');
+            const preview = document.getElementById('imagePreview');
+            if (!input || !preview) return;
+            input.addEventListener('change', (e) => {
+              const file = e.target.files[0];
+              if (!file) {
+                preview.innerHTML = '';
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                preview.innerHTML = `<img src="${ev.target.result}" class="img-thumbnail" style="max-width: 200px;" alt="Preview">`;
+              };
+              reader.readAsDataURL(file);
+            });
+          },
+
+          async checkAuth() {
+            try {
+              const res = await fetch('api/check_auth.php');
+              const response = await res.json();
+              if (!response.success || response.user.role !== 'super_admin') {
+                window.location.href = 'login.html';
+              } else {
+                this.currentUser = response.user.username;
+              }
+            } catch (e) {
+              window.location.href = 'login.html';
+            }
+          },
+
+          async logout() {
+            await fetch('api/logout.php', { method: 'POST' });
+            window.location.href = 'login.html';
+          },
+
+          async loadAdmins() {
+            this.adminsLoading = true;
+            try {
+              const res = await fetch('api/users.php');
+              const response = await res.json();
+              if (response.success) {
+                this.admins = response.data || [];
+              }
+            } catch (e) {
+              console.error('Error loading admins', e);
+              this.admins = [];
+            } finally {
+              this.adminsLoading = false;
+            }
+          },
+
+          async loadProducts() {
+            this.productsLoading = true;
+            try {
+              const res = await fetch('api/products.php');
+              const response = await res.json();
+              if (response.success) {
+                this.products = response.data || [];
+              }
+            } catch (e) {
+              console.error('Error loading products', e);
+              this.products = [];
+            } finally {
+              this.productsLoading = false;
+            }
+          },
+
+          buildReportsUrl() {
+            const params = [];
+            if (this.filters.dateStart) params.push('date_start=' + encodeURIComponent(this.filters.dateStart));
+            if (this.filters.dateEnd) params.push('date_end=' + encodeURIComponent(this.filters.dateEnd));
+            let url = 'api/reports.php';
+            if (params.length) url += '?' + params.join('&');
+            return url;
+          },
+
+          async loadReports() {
+            this.reportsLoading = true;
+            try {
+              const url = this.buildReportsUrl();
+              const res = await fetch(url);
+              const response = await res.json();
+              if (response.success) {
+                this.reports = response.data || [];
+                this.totalAmount = response.total_sum || 0;
+              }
+            } catch (e) {
+              console.error('Error loading reports', e);
+              this.reports = [];
+              this.totalAmount = 0;
+            } finally {
+              this.reportsLoading = false;
+            }
+          },
+
+          async createAdmin() {
+            const usernameEl = document.getElementById('adminUsername');
+            const passwordEl = document.getElementById('adminPassword');
+            const errorDiv = document.getElementById('adminErrorMessage');
+
+            const username = usernameEl.value.trim();
+            const password = passwordEl.value;
+
+            if (!username || !password) {
+              errorDiv.textContent = 'Username and password are required';
+              errorDiv.classList.remove('d-none');
+              return;
+            }
+
+            const payload = { username, password };
+
+            try {
+              const res = await fetch('api/users.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const response = await res.json();
+              if (response.success) {
+                const modalEl = document.getElementById('addAdminModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                document.getElementById('addAdminForm').reset();
+                errorDiv.classList.add('d-none');
+                await this.loadAdmins();
+                alert('Admin account created successfully!');
+              } else {
+                errorDiv.textContent = response.message || 'Failed to create admin';
+                errorDiv.classList.remove('d-none');
+              }
+            } catch (e) {
+              errorDiv.textContent = 'Failed to create admin account';
+              errorDiv.classList.remove('d-none');
+            }
+          },
+
+          async toggleAdmin(admin) {
+            const targetActive = admin.is_active == 1 ? 0 : 1;
+            const confirmMsg = targetActive === 0
+              ? 'Are you sure you want to suspend this admin account?'
+              : 'Are you sure you want to activate this admin account?';
+            if (!confirm(confirmMsg)) return;
+
+            const payload = {
+              action: 'update_user',
+              id: admin.id,
+              is_active: targetActive
+            };
+
+            try {
+              const res = await fetch('api/users.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const response = await res.json();
+              if (response.success) {
+                await this.loadAdmins();
+                alert(targetActive === 0
+                  ? 'Admin account suspended successfully!'
+                  : 'Admin account activated successfully!'
+                );
+              } else {
+                alert(response.message || 'Failed to update admin');
+              }
+            } catch (e) {
+              alert('Failed to update admin');
+            }
+          },
+
+          async createProduct() {
+            const nameEl = document.getElementById('productName');
+            const priceEl = document.getElementById('productPrice');
+            const imageEl = document.getElementById('productImage');
+            const errorDiv = document.getElementById('productErrorMessage');
+
+            const name = nameEl.value.trim();
+            const price = priceEl.value;
+            const image = imageEl.files[0];
+
+            if (!name || !price || !image) {
+              errorDiv.textContent = 'All fields are required';
+              errorDiv.classList.remove('d-none');
+              return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('price', price);
+            formData.append('image', image);
+
+            try {
+              const res = await fetch('api/products.php', {
+                method: 'POST',
+                body: formData
+              });
+              const response = await res.json();
+              if (response.success) {
+                const modalEl = document.getElementById('addProductModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                document.getElementById('addProductForm').reset();
+                document.getElementById('imagePreview').innerHTML = '';
+                errorDiv.classList.add('d-none');
+                await this.loadProducts();
+                alert('Product added successfully!');
+              } else {
+                errorDiv.textContent = response.message || 'Failed to add product';
+                errorDiv.classList.remove('d-none');
+              }
+            } catch (e) {
+              errorDiv.textContent = 'Failed to add product';
+              errorDiv.classList.remove('d-none');
+            }
+          },
+
+          async deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            try {
+              const res = await fetch(`api/products.php?id=${id}`, { method: 'DELETE' });
+              const response = await res.json();
+              if (response.success) {
+                alert('Product deleted successfully!');
+                await this.loadProducts();
+              } else {
+                alert(response.message || 'Failed to delete product');
+              }
+            } catch (e) {
+              alert('Failed to delete product');
+            }
+          },
+
+          printPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Title
+            doc.setFontSize(18);
+            doc.text('RetroEats Transaction Report', 105, 20, { align: 'center' });
+
+            // Date range
+            if (this.filters.dateStart || this.filters.dateEnd) {
+              doc.setFontSize(12);
+              doc.text(
+                `Period: ${this.filters.dateStart || 'Start'} to ${this.filters.dateEnd || 'End'}`,
+                105,
+                30,
+                { align: 'center' }
+              );
+            }
+
+            // Table headers
+            let y = 50;
+            doc.setFontSize(10);
+            doc.text('Order ID', 10, y);
+            doc.text('Cashier', 30, y);
+            doc.text('Total', 60, y);
+            doc.text('Payment', 90, y);
+            doc.text('Change', 120, y);
+            doc.text('Date', 150, y);
+
+            y += 10;
+
+            // Rows
+            this.reports.forEach(order => {
+              if (y > 270) {
+                doc.addPage();
+                y = 20;
+              }
+              doc.text(String(order.id), 10, y);
+              doc.text((order.cashier_name || 'N/A').substring(0, 15), 30, y);
+              doc.text('PHP ' + Number(order.total_amount).toFixed(2), 60, y);
+              doc.text('PHP ' + Number(order.payment_amount).toFixed(2), 90, y);
+              doc.text('PHP ' + Number(order.change_amount).toFixed(2), 120, y);
+              doc.text(new Date(order.date_added).toLocaleDateString(), 150, y);
+              y += 7;
+            });
+
+            y += 5;
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('Total: PHP ' + this.totalAmount, 105, y, { align: 'center' });
+
+            doc.save(`RetroEats_Report_${this.filters.dateStart || 'all'}_${this.filters.dateEnd || 'date'}.pdf`);
+          }
+        }));
+      });
+    </script>
+</body>
+</html>
+
